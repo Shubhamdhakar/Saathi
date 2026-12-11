@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Request submitted – SAATHI{% endblock %}
+{% block content %}
+<section class="narrow center">
+  <div class="success-badge">{{ icon('check') }}</div>
+  <h1>Your request has been submitted successfully.</h1>
+  {% if category %}<p class="lead">Category: {{ category.label }}</p>{% endif %}
+  <div class="card refcard">
+    <p class="small">Your reference number</p>
+    <p class="ref" id="ref-value">{{ ref }}</p>
+    <button class="btn outline" type="button" id="copy-ref" data-copy="{{ ref }}">{{ icon('copy') }} Copy number</button>
+  </div>
+  <p>Please keep this number safe. You will need it to check your request status.</p>
+  <div class="btn-row center">
+    <a class="btn primary big" href="{{ url_for('track', ref=ref) }}">{{ icon('search') }} Track My Request</a>
+    <a class="btn secondary big" href="{{ url_for('home') }}">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

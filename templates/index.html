@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Welcome to SAATHI</p>
+  <h1>You are not alone.<br>We are here to help.</h1>
+  <p class="lead">SAATHI brings university support into one simple place. Choose the kind of help you need, send a short request and follow its progress.</p>
+  <div class="btn-row">
+    <a class="btn primary big" href="{{ url_for('request_support') }}">Get Support {{ icon('arrow') }}</a>
+    <a class="btn secondary big" href="{{ url_for('track') }}">{{ icon('search') }} Track My Request</a>
+  </div>
+</section>
+
+<section aria-labelledby="cat-h">
+  <h2 id="cat-h">What kind of support do you need?</h2>
+  <div class="grid cats">
+    {% for key, c in CATEGORIES.items() %}
+    <article class="card cat">
+      <span class="chip-icon c-{{ key }}">{{ icon(c.icon) }}</span>
+      <h3>{{ c.label }}</h3>
+      <p>{{ c.desc }}</p>
+      <a class="btn outline" href="{{ url_for('request_support', category=key) }}" aria-label="Select {{ c.label }}">Select {{ icon('arrow') }}</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="how" aria-labelledby="how-h">
+  <h2 id="how-h">How SAATHI works</h2>
+  <ol class="steps">
+    <li><span class="num">1</span><div><h3>Choose support</h3><p>Pick the category that fits best.</p></div></li>
+    <li><span class="num">2</span><div><h3>Send a request</h3><p>Fill in a short form and get a reference number.</p></div></li>
+    <li><span class="num">3</span><div><h3>Track progress</h3><p>Use your reference number any time.</p></div></li>
+  </ol>
+  <div class="notice privacy">{{ icon('shield') }}<p>We only ask for what is needed. Tracking shows just the status of your request, never your name or message.</p></div>
+</section>
+{% endblock %}

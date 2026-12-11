@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SAATHI – A Friend When You Need Support{% endblock %}</title>
+  <meta name="description" content="SAATHI helps university students find the right support, send a request and track it in one place.">
+  <meta name="theme-color" content="#1f5fd0">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="SAATHI home">
+      <span class="brand-mark">{{ icon('heart') }}</span>
+      <span class="brand-text"><strong>SAATHI</strong><small>A Friend When You Need Support.</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('request_support') }}">Get Support</a>
+      <a href="{{ url_for('track') }}">Track My Request</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="alert ok" role="status">{{ icon('check-circle') }}<span>{{ m }}</span></div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="notice emergency" role="note">
+      {{ icon('phone') }}
+      <p><strong>In immediate danger or an emergency?</strong> Please contact your local emergency services right away, or your university's emergency support line. SAATHI is not an emergency service and does not give medical advice.</p>
+    </div>
+    <p class="small">SAATHI is a student innovation competition prototype by Team HavenHub. Please use fictional details only – do not enter real personal or sensitive information.</p>
+    <p class="small"><a href="{{ url_for('admin_login') }}">Staff sign-in</a></p>
+  </div>
+</footer>
+</body>
+</html>

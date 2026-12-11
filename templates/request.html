@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Get Support – SAATHI{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Get Support</h1>
+  <p class="lead">Tell us a little about what you need. It only takes a minute.</p>
+
+  {% if errors %}
+  <div class="alert err" role="alert" tabindex="-1" id="error-summary">{{ icon('info') }}<span>Please fix the {{ errors|length }} highlighted item{{ '' if errors|length == 1 else 's' }} below and try again.</span></div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('request_support') }}" class="card form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field {{ 'has-error' if errors.category }}">
+      <label for="category">Support category</label>
+      <select id="category" name="category" required aria-describedby="category-err">
+        <option value="">Choose a category…</option>
+        {% for key, c in CATEGORIES.items() %}
+        <option value="{{ key }}" data-hint="{{ c.hint }}" {{ 'selected' if values.category == key }}>{{ c.label }}</option>
+        {% endfor %}
+      </select>
+      <p class="err-msg" id="category-err">{{ errors.category or '' }}</p>
+    </div>
+
+    <div id="wellbeing-note" class="notice soft" hidden>{{ icon('heart') }}<p>Reaching out is a brave first step. SAATHI is not an emergency service and cannot give medical advice. If you are in immediate danger, contact local emergency services or your university's emergency support right away.</p></div>
+
+    <div class="field {{ 'has-error' if errors.name }}">
+      <label for="name">Student name</label>
+      <input id="name" name="name" type="text" autocomplete="off" maxlength="80" required value="{{ values.name or '' }}" aria-describedby="name-err">
+      <p class="err-msg" id="name-err">{{ errors.name or '' }}</p>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.email }}">
+      <label for="email">Student email</label>
+      <input id="email" name="email" type="email" autocomplete="off" maxlength="120" required value="{{ values.email or '' }}" placeholder="name@university.edu" aria-describedby="email-err">
+      <p class="err-msg" id="email-err">{{ errors.email or '' }}</p>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.department }}">
+      <label for="department">Department</label>
+      <select id="department" name="department" required aria-describedby="department-err">
+        <option value="">Choose your department…</option>
+        {% for d in DEPARTMENTS %}<option value="{{ d }}" {{ 'selected' if values.department == d }}>{{ d }}</option>{% endfor %}
+      </select>
+      <p class="err-msg" id="department-err">{{ errors.department or '' }}</p>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.topic }}">
+      <label for="topic">Topic</label>
+      <input id="topic" name="topic" type="text" maxlength="80" required value="{{ values.topic or '' }}" placeholder="Short title for your request" aria-describedby="topic-err">
+      <p class="err-msg" id="topic-err">{{ errors.topic or '' }}</p>
+    </div>
+
+    <div class="field {{ 'has-error' if errors.description }}">
+      <label for="description">Short description of the problem</label>
+      <textarea id="description" name="description" rows="5" maxlength="1000" required aria-describedby="description-err description-help">{{ values.description or '' }}</textarea>
+      <p class="help" id="description-help">Keep it short and simple. Please do not include private or sensitive details.</p>
+      <p class="err-msg" id="description-err">{{ errors.description or '' }}</p>
+    </div>
+
+    <fieldset class="field {{ 'has-error' if errors.contact_method }}">
+      <legend>Preferred contact method</legend>
+      <div class="radios">
+        {% for key, label in CONTACTS.items() %}
+        <label class="radio"><input type="radio" name="contact_method" value="{{ key }}" {{ 'checked' if values.contact_method == key }}><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="err-msg" id="contact-err">{{ errors.contact_method or '' }}</p>
+    </fieldset>
+
+    <div class="field {{ 'has-error' if errors.consent }}">
+      <label class="check"><input type="checkbox" name="consent" value="yes" {{ 'checked' if values.consent }}><span>I understand this is a demonstration and I have not entered real sensitive information.</span></label>
+      <p class="err-msg" id="consent-err">{{ errors.consent or '' }}</p>
+    </div>
+
+    <button class="btn primary big" type="submit">Submit Request {{ icon('arrow') }}</button>
+  </form>
+</section>
+{% endblock %}

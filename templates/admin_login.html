@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Staff sign-in – SAATHI{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Staff sign-in</h1>
+  <p class="lead">For authorised university support staff only.</p>
+  {% if error %}<div class="alert err" role="alert">{{ icon('info') }}<span>{{ error }}</span></div>{% endif %}
+  <form method="post" action="{{ url_for('admin_login') }}" class="card form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary big" type="submit">{{ icon('lock') }} Sign in</button>
+  </form>
+</section>
+{% endblock %}

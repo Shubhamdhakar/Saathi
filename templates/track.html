@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Track My Request – SAATHI{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Track My Request</h1>
+  <p class="lead">Enter your reference number to see where your request is.</p>
+  <form class="card form" method="get" action="{{ url_for('track') }}">
+    <div class="field {{ 'has-error' if error }}">
+      <label for="ref">Reference number</label>
+      <input id="ref" name="ref" type="text" maxlength="12" autocomplete="off" placeholder="SAA-2041" value="{{ raw }}" required aria-describedby="ref-err">
+      <p class="err-msg" id="ref-err">{{ error or '' }}</p>
+    </div>
+    <button class="btn primary big" type="submit">{{ icon('search') }} Check Status</button>
+  </form>
+
+  {% if result %}
+  <div class="card result" aria-live="polite">
+    <div class="result-head">
+      <div><p class="small">Reference</p><p class="ref sm">{{ result.ref }}</p></div>
+      <span class="badge s-{{ result.status }}">{{ STATUS_LABEL[result.status] }}</span>
+    </div>
+    <ol class="progress" aria-label="Request progress">
+      {% for key, label in STATUSES %}
+      <li class="{{ 'done' if loop.index0 < step else ('current' if loop.index0 == step else '') }}" {% if loop.index0 == step %}aria-current="step"{% endif %}>
+        <span class="dot">{% if loop.index0 <= step %}{{ icon('check') }}{% else %}{{ loop.index }}{% endif %}</span>
+        <span class="lbl">{{ label }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="small">Category: {{ CATEGORIES[result.category].label }} · Submitted {{ result.created_at|pretty_date }} · Last updated {{ result.updated_at|pretty_date }}</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard – SAATHI{% endblock %}
+{% block content %}
+<section>
+  <div class="admin-top">
+    <h1>Admin dashboard</h1>
+    <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn outline" type="submit">{{ icon('logout') }} Sign out</button></form>
+  </div>
+
+  <div class="grid stats">
+    <div class="card stat"><p class="small">Total requests</p><p class="big-num">{{ total }}</p></div>
+    {% for key, label in STATUSES %}
+    <div class="card stat"><p class="small">{{ label }}</p><p class="big-num sm">{{ by_status.get(key, 0) }}</p></div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>Requests by category</h2>
+    <ul class="bars">
+      {% for key, c in CATEGORIES.items() %}
+      <li><span class="bar-label">{{ c.label }}</span><span class="bar"><span class="fill {{ by_cat.get(key, 0)|bar_class(total) }}"></span></span><span class="bar-n">{{ by_cat.get(key, 0) }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <form method="get" action="{{ url_for('admin_dashboard') }}" class="card filters">
+    <div class="field"><label for="q">Search by reference number</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="e.g. SAA-2041" maxlength="20"></div>
+    <div class="field"><label for="fc">Category</label>
+      <select id="fc" name="category"><option value="">All categories</option>
+      {% for key, c in CATEGORIES.items() %}<option value="{{ key }}" {{ 'selected' if f_cat == key }}>{{ c.label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="fs">Status</label>
+      <select id="fs" name="status"><option value="">All statuses</option>
+      {% for key, label in STATUSES %}<option value="{{ key }}" {{ 'selected' if f_status == key }}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="btn-row"><button class="btn primary" type="submit">{{ icon('search') }} Search</button><a class="btn secondary" href="{{ url_for('admin_dashboard') }}">Clear</a></div>
+  </form>
+
+  <h2>{{ rows|length }} request{{ '' if rows|length == 1 else 's' }} shown</h2>
+  {% for r in rows %}
+  <article class="card req">
+    <div class="req-head">
+      <div><p class="ref sm">{{ r.ref }}</p><p class="small">{{ CATEGORIES[r.category].label }} · {{ r.created_at|pretty_date }}</p></div>
+      <span class="badge s-{{ r.status }}">{{ STATUS_LABEL[r.status] }}</span>
+    </div>
+    <p><strong>{{ r.topic }}</strong></p>
+    <p class="small">{{ r.name }} · {{ r.email }} · {{ r.department }} · Prefers: {{ CONTACTS[r.contact_method] }}</p>
+    <details><summary>View description</summary><p class="desc">{{ r.description }}</p></details>
+    <form method="post" action="{{ url_for('admin_update_status', ref=r.ref) }}" class="status-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="back" value="{{ request.full_path.rstrip('?') }}">
+      <label for="st-{{ r.ref }}">Change status</label>
+      <select id="st-{{ r.ref }}" name="status">
+        {% for key, label in STATUSES %}<option value="{{ key }}" {{ 'selected' if r.status == key }}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn primary" type="submit">Update</button>
+    </form>
+  </article>
+  {% else %}
+  <div class="card center"><p>No requests match your search.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}

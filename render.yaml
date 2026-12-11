@@ -1,0 +1,24 @@
+# One-click deploy on Render (https://render.com). The disk keeps the database between restarts.
+services:
+  - type: web
+    name: saathi
+    runtime: python
+    plan: starter            # disks need a paid plan; see README for the free option
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SAATHI_DATA_DIR
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD   # you will be asked to type this in the Render dashboard
+        sync: false
+    disk:
+      name: saathi-data
+      mountPath: /var/data
+      sizeGB: 1

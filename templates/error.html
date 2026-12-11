@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Oops – SAATHI{% endblock %}
+{% block content %}
+<section class="narrow center">
+  <h1>{{ 'Page not found' if code == 404 else 'Oops' }}</h1>
+  <p class="lead">{{ message }}</p>
+  <a class="btn primary big" href="{{ url_for('home') }}">Back to Home</a>
+</section>
+{% endblock %}
